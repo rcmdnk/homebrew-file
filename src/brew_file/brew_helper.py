@@ -347,37 +347,45 @@ class BrewHelper:
                         opt += ' --' + k
         return opt
 
+    def get_tap_info(self, target: str) -> list[dict[str, Any]]:
+        ret, lines = self.proc(
+            cmd=f'brew tap-info --json {target}',
+            print_cmd=False,
+            print_out=False,
+            exit_on_err=False,
+            separate_err=True,
+        )
+        json_start = next(
+            (i for i, line in enumerate(lines) if line.startswith('[')),
+            None,
+        )
+        data = None
+        if json_start is not None:
+            try:
+                data = json.loads(''.join(lines[json_start:]))
+            except json.JSONDecodeError:
+                data = None
+        if data is None:
+            msg = (
+                'Failed to get tap information: `brew tap-info --json '
+                f'{target}` exited with status {ret} and did not '
+                'return JSON output.\n' + '\n'.join(lines)
+            )
+            raise RuntimeError(msg)
+        return cast('list[dict[str, Any]]', data)
+
     def get_tap_packs(
         self,
         tap: str,
         alias: bool = False,
     ) -> dict[str, list[str]]:
         if self.taps is None:
-            ret, lines = self.proc(
-                cmd='brew tap-info --json --installed',
-                print_cmd=False,
-                print_out=False,
-                exit_on_err=False,
-                separate_err=True,
-            )
-            json_start = next(
-                (i for i, line in enumerate(lines) if line.startswith('[')),
-                None,
-            )
-            data = None
-            if json_start is not None:
-                try:
-                    data = json.loads(''.join(lines[json_start:]))
-                except json.JSONDecodeError:
-                    data = None
-            if data is None:
-                msg = (
-                    'Failed to get tap information: `brew tap-info --json '
-                    f'--installed` exited with status {ret} and did not '
-                    'return JSON output.\n' + '\n'.join(lines)
-                )
-                raise RuntimeError(msg)
-            self.taps = {x['name']: x for x in data}
+            self.taps = {
+                x['name']: x for x in self.get_tap_info('--installed')
+            }
+        if tap not in self.taps:
+            for x in self.get_tap_info(tap):
+                self.taps[x['name']] = x
 
         packs = {
             'formulae': self.taps[tap]['formula_names'],
