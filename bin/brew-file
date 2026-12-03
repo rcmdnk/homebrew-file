@@ -535,8 +535,7 @@ class BrewHelper:
                 x['name']: x for x in self.get_tap_info('--installed')
             }
         if tap not in self.taps:
-            for x in self.get_tap_info(tap):
-                self.taps[x['name']] = x
+            self.taps[tap] = self.get_tap_info(tap)[0]
 
         packs = {
             'formulae': self.taps[tap]['formula_names'],

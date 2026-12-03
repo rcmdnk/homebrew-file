@@ -476,6 +476,17 @@ def test_get_tap_packs_missing_tap(
     assert len(cmds) == 2
 
 
+def test_get_tap_packs_normalized_name(
+    helper: BrewHelper, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tap_info = [
+        '[{"name": "rcmdnk/file", "formula_names": [], "cask_tokens": []}]',
+    ]
+    monkeypatch.setattr(helper, 'proc', lambda **_kwargs: (0, tap_info))
+    packs = helper.get_tap_packs('Rcmdnk/homebrew-file')
+    assert packs == {'formulae': [], 'casks': []}
+
+
 def test_get_tap_packs_no_json(
     helper: BrewHelper, monkeypatch: pytest.MonkeyPatch
 ) -> None:
