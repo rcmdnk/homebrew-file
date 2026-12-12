@@ -15,7 +15,7 @@ tap homebrew/cask
 cask iterm2
 
 tap rcmdnk/rcmdnkcask
-cask font-migu1m
+cask vem
 
 # App Store applications
 appstore Keynote

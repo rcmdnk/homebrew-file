@@ -254,7 +254,7 @@ def test_read(brew_info: BrewInfo) -> None:
             'homebrew/cask',
             'rcmdnk/rcmdnkcask',
         ]
-        assert brew_info.cask_input == ['iterm2', 'font-migu1m']
+        assert brew_info.cask_input == ['iterm2', 'vem']
         assert brew_info.appstore_input == ['Keynote']
     else:
         assert brew_info.tap_input == [
