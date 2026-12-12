@@ -74,7 +74,7 @@ jobs:
         run: exit 1
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@master
+        uses: Homebrew/actions/setup-homebrew@main
         with:
           test-bot: false
       - name: Install homebrew-file
