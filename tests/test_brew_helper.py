@@ -442,6 +442,51 @@ def test_get_tap_packs_compact_json(
     assert packs == {'formulae': [], 'casks': []}
 
 
+def test_get_tap_packs_missing_tap(
+    helper: BrewHelper, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cmds: list[str] = []
+
+    def proc(cmd: str, **_kwargs: object) -> tuple[int, list[str]]:
+        cmds.append(cmd)
+        if cmd.endswith('--installed'):
+            return 0, [
+                (
+                    '[{"name": "rcmdnk/file", "formula_names": [],'
+                    ' "cask_tokens": []}]'
+                ),
+            ]
+        return 0, [
+            (
+                '[{"name": "homebrew/core", "installed": false,'
+                ' "formula_names": ["homebrew/core/wget"],'
+                ' "cask_tokens": []}]'
+            ),
+        ]
+
+    monkeypatch.setattr(helper, 'proc', proc)
+    helper.opt['full_name'] = False
+    packs = helper.get_tap_packs('homebrew/core')
+    assert packs == {'formulae': ['wget'], 'casks': []}
+    assert cmds == [
+        'brew tap-info --json --installed',
+        'brew tap-info --json homebrew/core',
+    ]
+    helper.get_tap_packs('homebrew/core')
+    assert len(cmds) == 2
+
+
+def test_get_tap_packs_normalized_name(
+    helper: BrewHelper, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tap_info = [
+        '[{"name": "rcmdnk/file", "formula_names": [], "cask_tokens": []}]',
+    ]
+    monkeypatch.setattr(helper, 'proc', lambda **_kwargs: (0, tap_info))
+    packs = helper.get_tap_packs('Rcmdnk/homebrew-file')
+    assert packs == {'formulae': [], 'casks': []}
+
+
 def test_get_tap_packs_no_json(
     helper: BrewHelper, monkeypatch: pytest.MonkeyPatch
 ) -> None:
