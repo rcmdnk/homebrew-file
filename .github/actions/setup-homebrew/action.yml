@@ -36,20 +36,21 @@ runs:
       run: |
         set -euo pipefail
 
-        formulae=()
-        while IFS= read -r f; do
-          formulae+=("$f")
-        done < <(brew list --formula)
-        if [ "${#formulae[@]}" -gt 0 ]; then
-          brew uninstall --formula --force "${formulae[@]}"
-        fi
-
+        # Uninstall casks first: casks (e.g. azure-cli) can depend on formulae.
         casks=()
         while IFS= read -r c; do
           casks+=("$c")
         done < <(brew list --cask)
         if [ "${#casks[@]}" -gt 0 ]; then
           brew uninstall --cask --zap --force "${casks[@]}"
+        fi
+
+        formulae=()
+        while IFS= read -r f; do
+          formulae+=("$f")
+        done < <(brew list --formula)
+        if [ "${#formulae[@]}" -gt 0 ]; then
+          brew uninstall --formula --force --ignore-dependencies "${formulae[@]}"
         fi
 
         taps=()
