@@ -1,8 +1,8 @@
 class BrewFile < Formula
   desc "Brewfile manager for Homebrew."
   homepage "https://github.com/rcmdnk/homebrew-file/"
-  url "https://github.com/rcmdnk/homebrew-file/archive/v10.2.2.tar.gz"
-  sha256 "2669b27f3ec7a36ce84ac69aea5e248f2110f680027a402165d43c7f7a75d33a"
+  url "https://github.com/rcmdnk/homebrew-file/archive/v10.2.3.tar.gz"
+  sha256 "96464306a2a8af4dc32e921ea5f48c83dba872e6643e9b412c38dfbc7df0ab74"
   license "MIT"
 
   head "https://github.com/rcmdnk/homebrew-file.git"
