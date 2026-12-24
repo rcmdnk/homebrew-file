@@ -48,8 +48,10 @@ jobs:
           cache-dependency-glob: |
             **/pyproject.toml
       - name: Set up environment
+        env:
+          PYTHON_VERSION: ${{ inputs.py_ver }}
         run: |
-          uv python pin ${{ inputs.py_ver }}
+          uv python pin "$PYTHON_VERSION"
           uv sync
       - name: Setup tmate session
         uses: mxschmitt/action-tmate@v3

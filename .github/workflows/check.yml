@@ -42,4 +42,4 @@ jobs:
         env:
           RESPONSE: ${{ steps.inference.outputs.response }}
         id: output
-        run: echo "$RESPONSE" >> "$GITHUB_STEP_SUMMARY"
+        run: printf '%s\n' "$RESPONSE" >> "$GITHUB_STEP_SUMMARY"

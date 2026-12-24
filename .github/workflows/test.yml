@@ -91,15 +91,18 @@ jobs:
     steps:
       - name: Check is main
         id: is_main
+        env:
+          MATRIX_OS: ${{ matrix.os }}
+          MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
         run: |
-          if [ "${{ github.ref }}" = "refs/heads/${{ env.MAIN_BRANCH }}" ] && [ "${{ matrix.os }}" = "${{ env.MAIN_OS }}" ] && [ "${{ matrix.python-version }}" = "${{ env.MAIN_PY_VER }}" ];then
+          if [ "$GITHUB_REF" = "refs/heads/$MAIN_BRANCH" ] && [ "$MATRIX_OS" = "$MAIN_OS" ] && [ "$MATRIX_PYTHON_VERSION" = "$MAIN_PY_VER" ];then
             echo "IS_MAIN=1" >> "$GITHUB_ENV"
             is_main=1
           else
             echo "IS_MAIN=0" >> "$GITHUB_ENV"
             is_main=0
           fi
-          if [ "${{ env.TMATE }}" = "true" ];then
+          if [ "$TMATE" = "true" ];then
             if [ "$is_main" = 0 ];then
               echo "Tmate is enabled and this is not main, skip tests"
               exit 1
