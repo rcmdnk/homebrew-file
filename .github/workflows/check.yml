@@ -39,5 +39,7 @@ jobs:
           max-tokens: 200000
           prompt: "Read the following code and make suggestions:\n---\n${{ steps.source.outputs.code }}"
       - name: Print Output
+        env:
+          RESPONSE: ${{ steps.inference.outputs.response }}
         id: output
-        run: echo "${{ steps.inference.outputs.response }}" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "$RESPONSE" >> "$GITHUB_STEP_SUMMARY"
